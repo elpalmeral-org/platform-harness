@@ -11,7 +11,7 @@ evidence := concat("\n", [
 ])
 
 feature_pr := {
-	"checks": {"apm-audit": "success", "harness-signature": "success", "openspec": "success"},
+	"checks": {"apm-audit": "success", "harness-integrity": "success", "harness-signature": "success", "openspec": "success"},
 	"harness": {"version": "0.1.0"},
 	"pr": {
 		"author": "virgo1985",
@@ -29,6 +29,18 @@ test_pr_de_agente_completo_pasa if {
 
 test_drift_bloquea if {
 	not pr_gates.allow with input as json.patch(feature_pr, [{"op": "replace", "path": "/checks/apm-audit", "value": "failure"}])
+}
+
+test_edicion_a_mano_bloquea if {
+	not pr_gates.allow with input as json.patch(feature_pr, [{"op": "replace", "path": "/checks/harness-integrity", "value": "failure"}])
+}
+
+test_sin_check_de_integridad_bloquea if {
+	not pr_gates.allow with input as json.patch(feature_pr, [{"op": "remove", "path": "/checks/harness-integrity"}])
+}
+
+test_sin_check_de_audit_bloquea if {
+	not pr_gates.allow with input as json.patch(feature_pr, [{"op": "remove", "path": "/checks/apm-audit"}])
 }
 
 test_firma_invalida_bloquea if {
