@@ -3,7 +3,11 @@
 # son visibles (etiquetas que quedan en el PR y avisos en la salida), nunca silenciosas.
 #
 # Entrada (la construye el workflow harness-ok):
-#   checks:  {"apm-audit": "success|failure", "harness-signature": "...", "openspec": "...|skipped"}
+#   checks:  {"apm-audit": "success|failure", "harness-integrity": "...", "harness-signature": "...",
+#             "openspec": "...|skipped"}
+#            harness-integrity (desde 0.2.0, ADR 0037): `apm install --frozen` no cambia el árbol de
+#            trabajo. Hace falta porque esa instalación restaura los ficheros desplegados y el
+#            `apm audit` posterior ya no ve una edición a mano. Un check que falta cuenta como fallo.
 #   harness: {"version": "X.Y.Z"}                    versión del harness fijada en apm.lock.yaml
 #   pr:      {"author", "title", "labels": [], "changed_files": [], "body",
 #             "openspec_changes_in_base": []}       cambios OpenSpec del PR que YA están en la rama base
@@ -76,11 +80,15 @@ verdict_pass(role) if {
 # ------------------------------------------------------------------ reglas (cada una, con remedio)
 
 deny contains "drift del harness: `apm audit --ci` falla. Los ficheros del harness no se editan a mano; llegan por un PR de upgrade" if {
-	input.checks["apm-audit"] != "success"
+	object.get(input.checks, "apm-audit", "missing") != "success"
+}
+
+deny contains "ficheros del harness editados a mano: `apm install --frozen` los cambia (harness-integrity). Deshaz la edición; los cambios del harness llegan por un PR de upgrade" if {
+	object.get(input.checks, "harness-integrity", "missing") != "success"
 }
 
 deny contains "la release del harness fijada en apm.lock.yaml no tiene una firma válida de la plataforma" if {
-	input.checks["harness-signature"] != "success"
+	object.get(input.checks, "harness-signature", "missing") != "success"
 }
 
 deny contains "el repo no usa el harness corporativo: falta elpalmeral-org/platform-harness en apm.yml/apm.lock.yaml" if {

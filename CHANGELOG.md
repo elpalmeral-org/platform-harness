@@ -5,6 +5,20 @@ publicada es un tag `harness-vX.Y.Z`.
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-12-07
+
+### Añadido
+- `policy/opa/pr_gates.rego`: check obligatorio **`harness-integrity`**: `apm install --frozen` no
+  puede cambiar el árbol de trabajo del PR ([ADR 0037](https://github.com/elpalmeral-org/agentic-platform-lab/blob/main/docs/adr/0037-integridad-ficheros-harness.md)).
+  Encontrado al ensayar la demo (`meridian-orders` #58): un PR que rebajaba
+  `.claude/agents/security-gate.md` pasaba `apm audit --ci`, porque la instalación previa restauraba
+  el fichero antes del audit. El consumidor tiene que enviar el check (`meridian-orders` #59).
+
+### Cambiado
+- Un check que falta en la entrada (`apm-audit`, `harness-integrity`, `harness-signature`) cuenta
+  como fallo. Antes, una clave ausente dejaba la regla sin evaluar y el PR pasaba. 3 tests nuevos
+  (25/25 en total).
+
 ## [0.1.1] - 2026-11-13
 
 ### Añadido
